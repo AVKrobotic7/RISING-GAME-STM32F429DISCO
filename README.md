@@ -1,9 +1,9 @@
-# 🏎️🚀 RASING GAME V1.1 — Embedded Multi-Stage Arcade & Space Game for STM32F429
+# 🏎️🚀 RASING GAME V1.1 — Embedded Multi-Stage Arcade & Space Game for STM32F429disco
 
 **Author:** AVKROBOTICS  
 **Location:** Kyiv, Ukraine (2026)  
 **Platform:** STMicroelectronics **STM32F429xx** (ARM Cortex-M4F @ 160 MHz, FreeRTOS, SPI5 TFT LCD 320×240, SDIO/FatFs, DAC Procedural Audio)
-
+BOARD MB1075B
 ---
 
 ## 📖 Overview
