@@ -8,7 +8,7 @@ BOARD MB1075B
 
 ## 📖 Overview
 
-**RASING GAME V1.1** is a real-time embedded two-stage arcade game written in C for the **STM32F429** microcontroller without external graphics accelerators or audio decoder chips:
+**RASING GAME V1.1** is a real-time embedded two-stage arcade game written in C for the **STM32F429** microcontroller without external graphics accelerators with audio decoder chips DAC I2S UDA1334A
 
 1. **Stage I — Highway & Formula Racing:**
    * Multi-lane dynamic road scrolling with customizable sky/horizon colors and difficulty parameters loaded from a **FAT32 SD card**.
