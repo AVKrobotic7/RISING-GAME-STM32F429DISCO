@@ -1,0 +1,185 @@
+# 🏎️🚀 RASING GAME V1.1 — Embedded Multi-Stage Arcade & Space Game for STM32F429
+
+**Author:** AVKROBOTICS  
+**Location:** Kyiv, Ukraine (2026)  
+**Platform:** STMicroelectronics **STM32F429xx** (ARM Cortex-M4F @ 160 MHz, FreeRTOS, SPI5 TFT LCD 320×240, SDIO/FatFs, DAC Procedural Audio)
+
+---
+
+## 📖 Overview
+
+**RASING GAME V1.1** is a real-time embedded two-stage arcade game written in C for the **STM32F429** microcontroller without external graphics accelerators or audio decoder chips:
+
+1. **Stage I — Highway & Formula Racing:**
+   * Multi-lane dynamic road scrolling with customizable sky/horizon colors and difficulty parameters loaded from a **FAT32 SD card**.
+   * AI rival vehicles, pit-stop garage animations (`garaj.h`) with a mechanic replacing detached wheels, and interactive roadside events (windstorms, falling trees cleared by a chainsaw-wielding lumberjack, fuel barrels, and engine fires).
+2. **Stage II — Spaceport & 7-Sector Deep-Space Odyssey:**
+   * Interactive launchpad hangar to select one of 7 spacecraft (`ship1`–`ship7`) before liftoff.
+   * **Sector 1 (Launch & Ascent):** Earth backdrop, checkerboard cloud/fog ascent (`oblako1` + `tuman1`), 60 twinkling stars, and 10 diagonal meteors.
+   * **Sectors 2, 3, 5 (Orbital Combat):** Battles around Jupiter, Saturn, and a Spiral Galaxy against heavy UFOs (`ufo_rival`) followed by agile alien fighter waves (`alien1`–`alien4`) with allied escorts and mid-flight astronaut repairs.
+   * **Sector 4 (Black Hole):** Gravitational vortex sequence pulling ships and debris inward before the player breaks free.
+   * **Sector 6 (Space Station Defense):** Orbital station (`space_station2`), alien fighter waves, and horizontal allied cruisers (`union1`, `union2`).
+   * **Sector 7 (Lunar Arrival & Credits):** Approach to the Moon (`luna`) surrounded by 100 twinkling cross stars, victory fanfare, and a final credits screen featuring a **240×80 panorama of Kyiv Pechersk Lavra** before automatic system reset.
+
+---
+
+## 🛠️ Hardware Specifications
+
+| Component | Interface / Pinout | Technical Details |
+| :--- | :--- | :--- |
+| **Microcontroller** | **STM32F429xx** | ARM Cortex-M4F @ **160 MHz**, 2048 KB Flash, 256 KB SRAM |
+| **Display** | **SPI5** (`PF7` SCK, `PF9` MOSI) + GPIO (`CS`, `DC`, `RST`) | **320×240 TFT LCD** in **RGB565** (16-bit color) with dirty-rectangle rendering |
+| **Storage** | **SDIO / SPI** + **FatFs** | Reads level parameters (`g_level_cfg`) from a microSD card at boot |
+| **Audio** | **DAC / TIM + DMA** | Real-time procedural 15-effect sound synthesizer (no MP3/WAV IC required) |
+| **Controls** | **GPIOA** (`PA1`, `PA2`, menu button) | Active-low tactile buttons with internal pull-ups (`GPIO_PULLUP`) |
+
+### microSD Card Module Wiring (`SPI4` on STM32F429I-DISC1 / MB1075B)
+
+| microSD Module Pin | STM32F429 (MB1075B) Pin | Functional Description |
+| :--- | :--- | :--- |
+| **VCC / 3.3V** | `3V3` | 3.3 V power supply for the SD card |
+| **GND** | `GND` | Common ground |
+| **SCK / CLK** | `PE2` (`SPI4_SCK`) | SPI serial clock signal |
+| **MISO / DO** | `PE5` (`SPI4_MISO`) | Data output from SD card to STM32 |
+| **MOSI / DI** | `PE6` (`SPI4_MOSI`) | Data input from STM32 to SD card |
+| **CS / SS** | `PE4` (`GPIO_Output`) | SD card Chip Select (active-low) |
+
+---
+
+## 🎮 Controls
+
+| Button / Pin | Menu & Spaceport Hangar | Stage I: Highway Racing | Stage II: Deep-Space Flight |
+| :--- | :--- | :--- | :--- |
+| **`PA1` (Left / Up)** | Navigate options / Select spacecraft | Steer **Up** (upper lanes) | Fly **Left** (`-X`) |
+| **`PA2` (Right / Down)** | Navigate options / Confirm selection | Steer **Down** (lower lanes) | Fly **Right** (`+X`) |
+| **Auto-Fire / Physics** | Automatic preview & audio feedback | Automatic acceleration & collision events | Automatic laser fire & escort support |
+
+
+### Audio Output (`DAC UDA1334A` / `TIM` Procedural Sound Synthesizer)
+
+| Audio Signal | STM32F429 (MB1075B) Pin | Mode / Peripheral | Functional Description |
+
+| I2S2_WS| `PB12`  | VERY HIGH
+| I2S2_CK| `PB13`  | VERY HIGH
+| I2S2_SD| `PC3`  | VERY HIGH
+
+Analog waveform output to external amplifier / speaker (`sound_fx.c`) |
+| **GND** | `GND` | Ground | Common audio ground reference |
+
+---
+
+## 📂 Project File Structure
+
+```text
+Projekt27/
+├── Core/
+│   ├── Inc/
+│   │   ├── main.h                  # MCU pin definitions and HAL initialization headers
+│   │   ├── race_common.h           # Shared screen constants (320x240), structs, and globals
+│   │   ├── sd_menu.h               # SD card configuration structure (g_level_cfg) & menu API
+│   │   ├── space_game.h            # 7-sector space campaign public interface
+│   │   ├── sound_fx.h              # SoundEffect_t enum (15 procedural audio effects)
+│   │   ├── garaj.h                 # Roadside pit-stop garage sprite (60x50 RGB565)
+│   │   ├── ship1.h .. ship7.h      # 7 selectable player spacecraft sprites
+│   │   ├── alien1.h .. alien4.h    # Agile alien fighter sprites
+│   │   ├── union1.h, union2.h      # Horizontal allied cruiser sprites
+│   │   ├── space_station2.h        # Orbital space station sprite (90x95)
+│   │   ├── eart.h, upiter.h, saturn.h, luna.h, black_hole.h, spiral_galactik.h
+│   │   ├── oblako1.h, tuman1.h, star.h, astro_repair.h, ufo_rival*.h
+│   │   └── lavra1.h                # Kyiv Pechersk Lavra panorama (240x80 RGB565)
+│   │
+│   └── Src/
+│       ├── main.c                  # Clock setup (160 MHz), peripheral init, RTOS startup
+│       ├── freertos.c              # FreeRTOS task management
+│       ├── sd_menu.c               # FatFs SD card parser & pilot/vehicle selection menu
+│       ├── racing_game.c           # Stage I main loop, scoring, and sector progression
+│       ├── race_road.c             # Dynamic road scrolling, sky colors, trees, and grass
+│       ├── race_objects.c          # Cars, AI rivals, wheels, mechanics, and explosions
+│       ├── race_collisions.c       # Pit-stop garage wheel repair & fallen tree chainsaw scenes
+│       ├── spaceport_scene.c       # Spacecraft hangar selection & launch sequence
+│       ├── space_game.c            # Stage II 7-sector state machine, combat & credits screen
+│       └── sound_fx.c              # Procedural waveform generator for all 15 sound effects
+│
+├── FATFS/                          # FatFs middleware & SDIO/SPI disk I/O driver
+├── Middlewares/Third_Party/FreeRTOS/ # CMSIS-RTOS v2 kernel
+└── README.md                       # Project documentation
+```
+
+---
+
+
+## 💾 SD-Card Configuration (`g_level_cfg`)
+
+Place up to four level configuration files in the root directory of a **FAT32-formatted** microSD card to customize sector environments, race duration, traffic density, and space combat difficulty without recompiling the firmware (built-in defaults are used automatically if no SD card is inserted):
+
+* **Supported Configuration Files:**
+  * `rasing1.txt` — Level 1 preset
+  * `rasing2.txt` — Level 2 preset
+  * `rasing3.txt` — Level 3 preset
+  * `rasing4.txt` — Level 4 preset
+
+### Example Configuration File (`rasing1.txt`)
+
+```ini
+RACE_TIME=92
+SECTOR1_COLOR=0xFFE0
+SECTOR2_COLOR=0xFFE0
+SECTOR3_COLOR=0xFFE0
+SECTOR4_COLOR=0xFFE0
+CAR_SPEED=4
+BARREL_FREQ=45
+RIVAL_FREQ=70
+SPACE_SECTORS=6
+SPACE_ENEMY_SPEED=4
+SPACE_ALLY_COUNT=2
+```
+
+
+### Parameter Definitions
+
+| Parameter | Default | Valid Range | Functional Impact in Gameplay |
+| :--- | :---: | :---: | :--- |
+| `RACE_TIME` | `92` | `15 .. 250` (sec) | Race duration in seconds for each of the 3 championship participants. Do not exceed `255`, as the countdown timer variable `sec_left` is stored as `uint8_t`. |
+| `SECTOR1_COLOR` | `0x528A` | `0x0001 .. 0xFFFE` | Roadside background color behind the foliage at distance `0 – 999` (**Sector 1: City**). A value of `0x0000` is treated as "unset" and falls back to the built-in default color. |
+| `SECTOR2_COLOR` | `0xFD20` | `0x0001 .. 0xFFFE` | Roadside background color at distance `1000 – 1999` (**Sector 2: Desert**). |
+| `SECTOR3_COLOR` | `0x041F` | `0x0001 .. 0xFFFE` | Roadside background color at distance `2000 – 2999` (**Sector 3: Sea**). |
+| `SECTOR4_COLOR` | `0x2589` | `0x0001 .. 0xFFFE` | Roadside background color at distance `3000+` (**Sector 4: Forest**). |
+| `CAR_SPEED` | `4` | `2 .. 9` | Player car speed and overall game pacing:<br>• `2..3` — Slow training pace (road marking step `1`, distance `+1`);<br>• `4..5` — Standard speed (road marking step `2`, distance `+1`);<br>• `6..9` — Turbo mode (road marking step `3`, distance `+2`, accelerated stream of barrels and rivals).<br>*Values above `10` are not recommended to prevent the car from "tunneling" past thin obstacles between frames.* |
+| `BARREL_FREQ` | `45` | `10 .. 200` (px) | Maximum random distance spread (`rand() % BARREL_FREQ`) before the next fuel barrel spawns after the previous one leaves the screen:<br>• `10..25` — Dense, near-continuous stream of barrels;<br>• `45` — Standard spawn interval;<br>• `100..200` — Sparse barrels, relaxed track. |
+| `RIVAL_FREQ` | `70` | `15 .. 220` (px) | Maximum random delay (`rand() % RIVAL_FREQ`) before the next overtaking AI rival car enters from behind:<br>• `15..30` — Heavy rival traffic;<br>• `70` — Standard traffic density;<br>• `120..220` — Infrequent overtakes. |
+| `SPACE_SECTORS` | `6` | `1 .. 6` | Number of active SD-configured space sectors (followed by Sector 7 Lunar Arrival). |
+| `SPACE_ENEMY_SPEED` | `4` | `2 .. 8` | Horizontal patrol speed of enemy UFOs and agile alien waves (`alien1`–`alien4`). |
+| `SPACE_ALLY_COUNT` | `2` | `0 .. 2` | Number of vertical allied escort ships (`0`–`2`) supporting the player in space combat sectors. |
+
+
+### `RGB565` Color Palette Reference for Sector Backgrounds
+
+| `RGB565` Code | Visual Color | Suggested Theme / Location |
+| :---: | :--- | :--- |
+| `0x0008` | Dark Blue (Night Sky) | Night City / Midnight Highway |
+| `0x0015` | Deep Blue (Ocean) | Sea Coast / Night Bay |
+| `0x041F` | Bright Sky Blue | Sunny Beach / Coastal Highway |
+| `0x07FF` | Cyan / Ice Blue | Arctic / Frozen Ice Track |
+| `0xFFFF` | Snow White | Winter Snowy Track |
+| `0x2589` | Rich Green | Forest / Summer Meadows |
+| `0x0200` | Dark Green | Night Forest / Jungle |
+| `0xFD20` | Sandy Orange | Desert / Sahara |
+| `0xFFE0` | Bright Yellow | Sand Dunes / Sunny Steppe |
+| `0x8000` | Dark Maroon | Volcanic Wasteland / Mars |
+| `0x528A` | Asphalt Gray / Concrete | Urban Cityscape / Industrial Zone |
+| `0x4008` | Dark Purple | Dusk / Neon Metropolis |
+
+
+## 🔧 Build & Flash Instructions
+
+1. Open the project in **STM32CubeIDE** (or build via `arm-none-eabi-gcc`).
+2. Ensure **Hard-Float ABI** (`-mfpu=fpv4-sp-d16 -mfloat-abi=hard`) is enabled.
+3. Build the target (`Ctrl+B`) — firmware footprint is approximately **~620 KB Flash** and **~32 KB SRAM**.
+4. Flash the resulting `.elf` / `.bin` image onto your **STM32F429** board via **ST-LINK**.
+
+---
+
+## 📜 License & Credits
+
+Developed by **AVKROBOTICS** — Kyiv, Ukraine, 2026.  
+Feel free to fork, study, and adapt this architecture for your own STM32 embedded graphics and audio projects.
