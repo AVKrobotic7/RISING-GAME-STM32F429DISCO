@@ -31,7 +31,7 @@
 | **Display** | **SPI5** (`PF7` SCK, `PF9` MOSI) + GPIO (`CS`, `DC`, `RST`) | **320×240 TFT LCD** in **RGB565** (16-bit color) with dirty-rectangle rendering |
 | **Storage** | **SDIO / SPI** + **FatFs** | Reads level parameters (`g_level_cfg`) from a microSD card at boot |
 | **Audio** | **DAC / TIM + DMA** | Real-time procedural 15-effect sound synthesizer (no MP3/WAV IC required) |
-| **Controls** | **GPIOA** (`PA1`, `PA2`, menu button) | Active-low tactile buttons with internal pull-ups (`GPIO_PULLUP`) |
+| **Controls** | **GPIOA** (`PA1`, `PA2`, `PA0`blue menu button on board) | Active-low tactile buttons with internal pull-ups (`GPIO_PULLUP`) |
 
 ### microSD Card Module Wiring (`SPI4` on STM32F429I-DISC1 / MB1075B)
 
@@ -50,6 +50,7 @@
 
 | Button / Pin | Menu & Spaceport Hangar | Stage I: Highway Racing | Stage II: Deep-Space Flight |
 | :--- | :--- | :--- | :--- |
+| **`PA0` (START)** | Select CAR/spacecraft | Steer **Up** (upper lanes) |
 | **`PA1` (Left / Up)** | Navigate options / Select spacecraft | Steer **Up** (upper lanes) | Fly **Left** (`-X`) |
 | **`PA2` (Right / Down)** | Navigate options / Confirm selection | Steer **Down** (lower lanes) | Fly **Right** (`+X`) |
 | **Auto-Fire / Physics** | Automatic preview & audio feedback | Automatic acceleration & collision events | Automatic laser fire & escort support |
