@@ -199,7 +199,19 @@ SPACE_ALLY_COUNT=2
 4. Flash the resulting `.elf` / `.bin` image onto your **STM32F429** board via **ST-LINK**.
 
 ---
+## 📸Excerpts from 10 variations of game scenarios.
 
+| Players Scenario | 
+| :---: |
+| ![Hardware Setup](docs/scenario_gameV1_1.jpg) | 
+| Sound effects script | 
+| :---: |
+| ![Hardware Setup](docs/scenario_soundV1_1.jpg) | 
+|Game Topology Version 0.1 | 
+| :---: |
+| ![Hardware Setup](docs/topology.jpg) | 
+
+---
 ## 📜 License & Credits
 
 Developed by **AVKROBOTICS** — Kyiv, Ukraine, 2026.  
