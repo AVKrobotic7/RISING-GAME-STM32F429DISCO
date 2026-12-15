@@ -215,6 +215,45 @@ SPACE_ALLY_COUNT=2
 | ![Hardware4](docs/scenario_gameV1_1.jpg) | 
 
 ---
+## 💾 SD-Card Configuration
+
+I'm working on a project on STM32F429 discovery board, because of the small size of the internal flash I have used SD card module with SPI communication standard to store the images
+
+For the STM32F429 Discovery board, I have developed functional code to read data from an SD card via the SPI4 interface.
+The failure encountered while working with the SD card was not due to a single bug, but rather a chain of five architectural and software-related mismatches between FatFs, FreeRTOS, the HAL SPI4 driver, and the hardware protocol for microSD initialization.
+Each of these five issues is analyzed in detail below—this serves as a practical guide that will enable you to write or port a low-level `user_diskio.c` driver for any STM32 project on your own.
+
+1. Conflict between multithreading and volume mounting (`f_mount` + `_FS_REENTRANT` in FreeRTOS)
+• What happened: Calling `f_mount(&sd_fs, "0:", 1)` (with the `opt` parameter set to 1, for immediate mounting) from within a FreeRTOS task—while the `_FS_REENTRANT = 1` option was enabled in `ffconf.h`—caused the system to hang before even entering the disk driver.
+• Why this occurs: When `_FS_REENTRANT = 1`, every FatFs function calls `ff_req_grant()` to attempt to acquire an OS mutex/semaphore. In the context of CMSIS-RTOS v2 on STM32, if this call is made early from within a task, the synchronization object may not yet be ready, or it may trigger a deadlock.
+• Rules for `diskio.c` and application code:
+	• If only one FreeRTOS task accesses the SD card, set `#define _FS_REENTRANT 0` in `ffconf.h`.
+	• Use deferred mounting—`f_mount(&sd_fs, USERPath, 0)` (with 0 instead of 1)—so that the actual disk access only occurs when `f_open()` is called.
+
+2. Re-registering the driver (`FATFS_LinkDriver`) and path mismatches (`USERPath`)
+• What was happening: The `MX_FATFS_Init()` function, executed at microcontroller startup, had already linked `USER_Driver` and stored the assigned logical drive in the global `USERPath` array (e.g., "0:/" or "1:/", 
+if a second interface, such as USB, is enabled in the project). Calling `FATFS_LinkDriver` again created a duplicate drive entry, corrupted the `disk.drv[]` table, and triggered a `HardFault`. Furthermore, using a hardcoded path like "0:/..." 
+would result in an `FR_NOT_ENABLED` (`NO_WORKAREA`) error if the driver had actually been linked to "1:/".
+• Rule: Never manually call `FATFS_LinkDriver` a second time; always use the `USERPath` system buffer—declared in `fatfs.h`—and concatenate it with the filename (e.g., "1:/RASING1.TXT" or "0:/RASING1.TXT").
+
+3. Avoiding the use of `HAL_SPI_TransmitReceive()` and `HAL_GetTick()` within the SD driver
+• What was happening: Within a FreeRTOS task—while high-priority DMA interrupts (I2S2 for audio and SPI5 for the display) are running in parallel—calls to `HAL_SPI_TransmitReceive()` and wait loops based on `HAL_GetTick()` can become prolonged or end up stuck due to `HAL_LOCK` flag contention.
+• Rule for `user_diskio.c`: SPI byte exchange within the SD driver should be performed directly via the `SPIx->SR` and `SPIx->DR` registers, using a local timeout counter (set to 1500).
+4. Strict SD card initialization protocol via SPI (a mandatory procedure for `USER_initialize`).
+Any future `user_diskio.c` you write will reliably support various types of cards (SD v1, SD v2, and SDHC up to 32 GB) provided you strictly follow these 6 steps from the SD SPI standard:
+1. Low initial clock speed (100–400 kHz): According to the SD standard, a card cannot operate at megahertz frequencies immediately upon power-up. Start by setting the SPI prescaler to `SPI_BAUDRATEPRESCALER_256` (~312 kHz), and only switch to `SPI_BAUDRATEPRESCALER_16` (~5 MHz) after successful initialization.
+2. 80 dummy clock cycles with CS high: Set CS = 1 (`SD_CS_HIGH()`) and send 10 bytes of `0xFF` (80 SCK clock cycles). This transitions the card's controller from the native 4-bit SD mode to SPI mode.
+3. Reset to Idle state (CMD0): Set CS = 0 and send the 6-byte sequence `0x40, 0x00, 0x00, 0x00, 0x00, 0x95` (the CRC `0x95` is mandatory for CMD0). The card should respond with `0x01` (In Idle State).
+4. Voltage and version check (CMD8): Send CMD8 with an argument of 0x000001AA and a CRC of 0x87.
+	• If the card responds with 0x01, read the 4-byte R7 response: if the last two bytes are 0x01 and 0xAA, it is an SD v2 / SDHC card.
+	• If the card returns an error (0x05), it is an older SD v1 or MMC card.
+5. Exiting sleep mode (ACMD41): Repeatedly send the command pair CMD55 (0x77) + CMD41 (0x69) with an argument of 0x40000000 (the HCS bit for SDHC) until the card returns 0x00 (Ready).
+6. Block addressing check (CMD58): For an SD v2 card, read the OCR register using the CMD58 command. If bit 30 (0x40 in the first byte of the response) is 1, the card uses block addressing (CT_BLOCK, where the sector number is passed directly); if it is 0, it uses byte addressing (sector * 512).
+5. Hardware Requirements for SD Card SPI Lines
+
+• Pull-up resistor on the MISO line (PE5): Until the card is initialized, its DO (MISO) output remains in a high-impedance (Hi-Z) state. Without a pull-up resistor connected to 3.3V, the controller will read random noise instead of 0xFF.
+• FAT32 file system: The standard FatFs library (excluding exFAT support) only works with cards formatted in FAT32. (Note: Cards with a capacity of 64 GB or larger come pre-formatted in exFAT and must therefore be reformatted to FAT32.)
+
 ## 📜 License & Credits
 
 Developed by **AVKROBOTICS** — Kyiv, Ukraine, 2026.  
