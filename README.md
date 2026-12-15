@@ -212,7 +212,7 @@ SPACE_ALLY_COUNT=2
 | ![Hardware3](docs/topology.jpg) | 
 | Hardware-software architecture |
 | :---: |
-| ![Hardware4](docs/scenario_gameV1_1.jpg) | 
+| ![Hardware4](docs/scenario_STM32.jpg) | 
 
 ---
 ## 💾 SD-Card Configuration
