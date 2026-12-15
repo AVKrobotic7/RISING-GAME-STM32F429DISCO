@@ -33,6 +33,26 @@ BOARD MB1075B
 | **Audio** | **DAC / TIM + DMA** | Real-time procedural 15-effect sound synthesizer (no MP3/WAV IC required) |
 | **Controls** | **GPIOA** (`PA1`, `PA2`, `PA0`blue menu button on board) | Active-low tactile buttons with internal pull-ups (`GPIO_PULLUP`) |
 
+
+## 📸 Schematic & Assembled Hardware Preview
+| assembled board,  STM32F429 DISCO display, external buttons, and SD, with audio decoder chips DAC I2S UDA1334 | 
+| :---: |
+| ![Hardware Setup](docs/board.jpg) | 
+
+| Display 1: Select CAR | Display 2: FINISH |  Display 4: falling trees | 
+| :---: | :---: | :---: |
+| ![Screen 1](docs/select_car.jpg) |![ Screen 2](docs/display_start.jpg) | ![ Screen 3](docs/display_1.jpg) |
+
+| Display 5: Winners' podium | Display 6: Spaceport |  Display 7: The start of the space race | 
+| :---: | :---: | :---: |
+| ![Screen 5](docs/display_2.jpg) |![ Screen 6](docs/display_3.jpg) | ![ Screen 7](docs/display_4.jpg) |
+
+| Display 8: RECORD | Display 9: black hole |  Display 10: END | 
+| :---: | :---: | :---: |
+| ![Screen 8](docs/display_5.jpg) |![ Screen 9](docs/display_6.jpg) | ![ Screen 10](docs/display_end.jpg) |
+
+
+
 ### microSD Card Module Wiring (`SPI4` on STM32F429I-DISC1 / MB1075B)
 
 | microSD Module Pin | STM32F429 (MB1075B) Pin | Functional Description |
