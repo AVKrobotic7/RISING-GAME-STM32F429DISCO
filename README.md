@@ -215,13 +215,13 @@ SPACE_ALLY_COUNT=2
 | ![Hardware4](docs/scenario_STM32.jpg) | 
 | Ship sprite | 
 | :---: |
-| ![Hardware5](docs/Ship sprite.jpg) | 
+| ![Hardware4](docs/Shipsprite.jpg) | 
 | Spaceport sprites|
 | :---: |
-| ![Hardware6](docs/Spaceport sprites.jpg) | 
+| ![Hardware4](docs/sSpaceportsprites.jpg) | 
 | Enemy sprite |
 | :---: |
-| ![Hardware7](docs/Enemy sprite.jpg) | 
+| ![Hardware4](docs/Enemysprite.jpg) | 
 ---
 ## 💾 SD-Card Configuration
 
