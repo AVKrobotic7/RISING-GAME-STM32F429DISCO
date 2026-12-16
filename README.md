@@ -202,23 +202,29 @@ SPACE_ALLY_COUNT=2
 ## 📸Excerpts from 10 variations of game scenarios.
 
 | Players Scenario | 
-| :--- |
+| :---: |
 | ![Hardware1](docs/scenario_gameV1_1.jpg) | 
+
 | Sound effects script | 
-| :--- |
+| :---: |
 | ![Hardware2](docs/scenario_soundV1_1.jpg) | 
+
 |Game Topology Version 0.1 | 
 | :---: |
 | ![Hardware3](docs/topology.jpg) | 
+
 | Hardware-software architecture |
 | :---: |
 | ![Hardware4](docs/scenario_STM32.jpg) | 
+
 | Ship sprite | 
 | :---: |
 | ![Hardware5](docs/Shipsprite.jpg) | 
+
 | Spaceport sprites|
 | :---: |
 | ![Hardware6](docs/Spaceportsprites.jpg) | 
+
 | Enemy sprite |
 | :---: |
 | ![Hardware7](docs/Enemysprite.jpg) | 
