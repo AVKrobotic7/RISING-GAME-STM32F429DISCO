@@ -202,10 +202,10 @@ SPACE_ALLY_COUNT=2
 ## 📸Excerpts from 10 variations of game scenarios.
 
 | Players Scenario | 
-| :---: |
+| :--- |
 | ![Hardware1](docs/scenario_gameV1_1.jpg) | 
 | Sound effects script | 
-| :---: |
+| :--- |
 | ![Hardware2](docs/scenario_soundV1_1.jpg) | 
 |Game Topology Version 0.1 | 
 | :---: |
